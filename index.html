@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Kattia</title>
+    <style>
+        :root {
+            /* Paleta de colores inspirada en un atardecer cálido */
+            --sky-top: #1a0b2e;
+            --sky-mid: #63284f;
+            --sky-low: #d76040;
+            --sun-color: #f4d06f;
+            --text-light: #fffdf9;
+            --text-accent: #f4d06f;
+            --font-serif: 'Georgia', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--sky-top), var(--sky-mid) 50%, var(--sky-low));
+            color: var(--text-light);
+            font-family: var(--font-serif);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Contenedor del Sol del Atardecer */
+        .sunset-sun {
+            position: fixed;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--sun-color) 0%, rgba(244, 208, 111, 0) 70%);
+            border-radius: 50%;
+            filter: blur(10px);
+            z-index: 1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Contenedor para la lluvia de pétalos */
+        #petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Estilo de los pétalos individuales generados por JS */
+        .petal {
+            position: absolute;
+            background-color: #ffb7c5; /* Rosa flor de cerezo */
+            border-radius: 15px 2px 15px 2px;
+            opacity: 0.8;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+
+        /* Interfaz de usuario principal */
+        .wrapper {
+            position: relative;
+            z-index: 3;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: var(--text-accent);
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1.5s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-style: italic;
+            opacity: 0;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+            animation: fadeInUp 1.5s cubic-bezier(0.1, 0.8, 0.2, 1) 0.5s forwards;
+        }
+
+        /* Tarjeta interactiva de poemas */
+        .card-container {
+            background: rgba(26, 11, 46, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1.5s cubic-bezier(0.1, 0.8, 0.2, 1) 1s forwards;
+        }
+
+        .poem-text {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        /* Botón interactivo */
+        .btn-flower {
+            background: transparent;
+            border: 2px solid var(--text-accent);
+            color: var(--text-accent);
+            padding: 12px 28px;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-flower:hover {
+            background: var(--text-accent);
+            color: var(--sky-top);
+            box-shadow: 0 0 15px rgba(244, 208, 111, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-flower:active {
+            transform: translateY(1px);
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(105vh) translateX(100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Ajustes responsivos móviles */
+        @media (max-width: 480px) {
+            h1 { font-size: 2.3rem; }
+            .poem-text { font-size: 1.15rem; line-height: 1.6; }
+            .card-container { padding: 30px 20px; }
+            .sunset-sun { width: 300px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sunset-sun"></div>
+    <div id="petals-container"></div>
+
+    <div class="wrapper">
+        <h1>Para Kattia</h1>
+        <p class="subtitle">Un pequeño jardín de palabras para ti</p>
+
+        <div class="card-container">
+            <div class="poem-text" id="poem-display">
+                "Eres el paisaje en el que siempre quiero quedarme, mi amor Kattia. La calma de una tarde bonita y la luz que alegra todos mis días."
+            </div>
+            
+            <button class="btn-flower" id="next-btn">
+                <span>Descubrir otra flor</span> 🌸
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de datos con frases basadas en la naturaleza, paisajes y comida
+        const poemas = [
+            "Eres el paisaje en el que siempre quiero quedarme, Kattia. La calma de una tarde bonita y la luz que alegra todos mis días.",
+            "Me gustas tanto como sentarse a mirar una puesta de sol en un campo abierto, donde el mundo se detiene y solo importa el momento.",
+            "Si el amor tuviera sabor, Kattia, el mío por ti sería como tu comida favorita: reconfortante, perfecto y hecho para llenar el alma.",
+            "En mi desierto, tú eres un campo de flores silvestres. No importa qué tan gris sea el día, pensar en ti lo llena todo de color.",
+            "Te quiero de una forma tan natural como el bosque que respira, tan firme como las montañas y tan dulce como un postre compartido contigo.",
+            "Kattia, eres esa combinación perfecta de paz y felicidad. Como caminar bajo los árboles en una mañana fresca, sabiendo que todo está bien.",
+            "No necesito fotos para recordar tu sonrisa; la veo reflejada cada vez que miro un paisaje hermoso o una flor abriéndose al sol."
+        ];
+
+        let currentIndex = 0;
+        const poemDisplay = document.getElementById('poem-display');
+        const nextBtn = document.getElementById('next-btn');
+        const petalsContainer = document.getElementById('petals-container');
+
+        // Lógica de transición interactiva de los poemas
+        nextBtn.addEventListener('click', () => {
+            // Animación de salida (fade out)
+            poemDisplay.style.opacity = '0';
+            poemDisplay.style.transform = 'translateY(-10px)';
+
+            setTimeout(() => {
+                // Cambiar el índice de forma circular
+                let nextIndex;
+                do {
+                    nextIndex = Math.floor(Math.random() * poemas.length);
+                } while (nextIndex === currentIndex); // Evitar que repita la misma seguido
+                
+                currentIndex = nextIndex;
+                poemDisplay.innerText = poemas[currentIndex];
+                
+                // Animación de entrada (fade in)
+                poemDisplay.style.opacity = '1';
+                poemDisplay.style.transform = 'translateY(0)';
+                
+                // Efecto de explosión de pétalos extra al hacer clic
+                for(let i=0; i<8; i++) {
+                    createPetal(true);
+                }
+            }, 400);
+        });
+
+        // Algoritmo de generación de pétalos en cascada constante
+        function createPetal(isButtonClick = false) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            
+            // Tamaños y formas aleatorias
+            const size = Math.random() * 12 + 8; // Entre 8px y 20px
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size + (Math.random() * 5)}px`;
+            
+            // Posicionamiento horizontal aleatorio
+            const startX = Math.random() * window.innerWidth;
+            petal.style.left = `${startX}px`;
+            
+            // Si viene del clic del botón, que empiece a mitad de pantalla
+            if (isButtonClick) {
+                petal.style.top = `${window.innerHeight * 0.6}px`;
+            } else {
+                petal.style.top = `-20px`;
+            }
+
+            // Duración de la animación aleatoria para naturalidad
+            const duration = Math.random() * 4 + 4; // Entre 4 y 8 segundos
+            petal.style.animation = `fall ${duration}s linear forwards`;
+            
+            // Variaciones leves de color (tonos rosados y rojizos de flores)
+            const colors = ['#ffb7c5', '#ffa6c9', '#ff91a4', '#f4a4b2'];
+            petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            petalsContainer.appendChild(petal);
+
+            // Recolección de basura: eliminar el nodo cuando termine la animación
+            setTimeout(() => {
+                petal.remove();
+            }, duration * 1000);
+        }
+
+        // Bucle para mantener la caída constante de pétalos
+        setInterval(() => {
+            // Limitar la cantidad para no sobrecargar la CPU del móvil de Kattia
+            if (petalsContainer.children.length < 35) {
+                createPetal();
+            }
+        }, 300);
+
+        // Inicializar con unos cuantos pétalos en pantalla al cargar
+        for(let i=0; i<15; i++) {
+            setTimeout(() => createPetal(), Math.random() * 2000);
+        }
+    </script>
+</body>
+</html>
